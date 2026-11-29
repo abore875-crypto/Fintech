@@ -1,0 +1,36 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}{{ page_title }} | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">ESPACE ADMINISTRATEUR</p>
+            <h1>{{ page_title }}</h1>
+            <p>Attribuez le rôle qui détermine les pages et les actions accessibles à ce compte.</p>
+        </div>
+    </section>
+
+    <section class="form-card settings-card">
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div class="field{% if field.name == 'is_active' %} checkbox-field{% endif %}">
+                    {% if field.name == 'is_active' %}
+                        <label class="checkbox-label">{{ field }}<span>{{ field.label }}</span></label>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="form-actions">
+                <a class="button button-secondary" href="{% url 'staff_user_list' %}">Annuler</a>
+                <button class="button button-primary" type="submit">Enregistrer le compte</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

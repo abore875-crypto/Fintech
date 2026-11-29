@@ -1,0 +1,42 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Valider la réservation | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">ESPACE CONSULTANT · {{ expense.per_diem_number }}</p>
+            <h1>Vérifier la proposition</h1>
+            <p>{{ expense.project_title|default:expense.destination }} — {{ expense.reservation_carrier }} — départ {{ expense.reservation_departure_date|date:"d/m/Y" }}, retour {{ expense.reservation_return_date|date:"d/m/Y" }}.</p>
+        </div>
+    </section>
+
+    <section class="form-card">
+        <div class="reservation-summary">
+            <span>Prix proposé du billet</span>
+            <strong>{{ expense.reservation_price|floatformat:0 }} FCFA</strong>
+            <small>Ce montant de réservation n’est pas ajouté au calcul du per diem.</small>
+            {% if expense.reservation_details %}<p>{{ expense.reservation_details|linebreaksbr }}</p>{% endif %}
+        </div>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <fieldset class="decision-options">
+                <legend>Votre décision</legend>
+                {% for radio in form.action %}
+                    <label class="radio-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+                {{ form.action.errors }}
+            </fieldset>
+            <div class="field">
+                <label for="{{ form.comment.id_for_label }}">Commentaire ou correction demandée</label>
+                {{ form.comment }}
+                {{ form.comment.errors }}
+            </div>
+            <div class="form-actions">
+                <a class="button button-secondary" href="{% url 'travel_expense_detail' expense.pk %}">Retour</a>
+                <button class="button button-primary" type="submit">Envoyer ma décision</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

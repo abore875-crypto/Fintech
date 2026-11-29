@@ -1,0 +1,87 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}{{ expense.project_title|default:expense.destination }} | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">FICHE {{ expense.per_diem_number }}</p>
+            <h1>{{ expense.project_title|default:expense.destination }}</h1>
+            <p>{{ expense.mission|default:"Mission" }} — {{ expense.destination }}</p>
+        </div>
+        <span class="status-badge status-{{ expense.status }}">{{ expense.get_status_display }}</span>
+    </section>
+
+    <section class="detail-grid">
+        <article class="content-card">
+            <p class="eyebrow eyebrow-dark">DEMANDE DE MISSION</p>
+            <h2>Détails du projet</h2>
+            <dl class="detail-list">
+                <div><dt>Consultant</dt><dd>{{ expense.traveler }}</dd></div>
+                <div><dt>Intitulé du projet</dt><dd>{{ expense.project_title|default:"—" }}</dd></div>
+                <div><dt>Mission</dt><dd>{{ expense.mission|default:"—"|linebreaksbr }}</dd></div>
+                <div><dt>Destination</dt><dd>{{ expense.destination }}</dd></div>
+                <div><dt>Période du projet</dt><dd>{{ expense.start_date|date:"d/m/Y" }} au {{ expense.end_date|date:"d/m/Y" }}</dd></div>
+                <div><dt>Durée inclusive</dt><dd>{{ expense.duration_days }} jour(s)</dd></div>
+            </dl>
+        </article>
+
+        <article class="content-card">
+            <p class="eyebrow eyebrow-dark">CALCUL DES FRAIS</p>
+            <h2>Fiche per diem</h2>
+            <dl class="detail-list">
+                <div><dt>Référence</dt><dd>{{ expense.per_diem_number }}</dd></div>
+                <div><dt>Taux per diem appliqué</dt><dd>{{ expense.per_diem_daily_rate|floatformat:0 }} FCFA / jour</dd></div>
+                <div><dt>Total per diem</dt><dd><strong>{{ expense.per_diem_total|floatformat:0 }} FCFA</strong></dd></div>
+                <div><dt>Hébergement</dt><dd>{{ expense.lodging_daily_rate|floatformat:0 }} FCFA × {{ expense.duration_days }} jour(s) = {{ expense.lodging_total|floatformat:0 }} FCFA</dd></div>
+                <div><dt>Total frais hors billet</dt><dd><strong>{{ expense.total|floatformat:0 }} FCFA</strong></dd></div>
+            </dl>
+            {% if role == 'consultant' or role == 'admin' %}
+                <a class="button button-primary" href="{% url 'travel_expense_pdf' expense.pk %}">Télécharger la fiche per diem PDF</a>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="content-card booking-card">
+        <div class="content-heading">
+            <div>
+                <p class="eyebrow eyebrow-dark">RÉSERVATION DE BILLET</p>
+                <h2>Proposition du chargé de billet</h2>
+            </div>
+        </div>
+        {% if expense.reservation_departure_date %}
+            <dl class="detail-list booking-details">
+                <div><dt>Départ</dt><dd>{{ expense.reservation_departure_date|date:"d/m/Y" }}</dd></div>
+                <div><dt>Retour</dt><dd>{{ expense.reservation_return_date|date:"d/m/Y" }}</dd></div>
+                <div><dt>Compagnie</dt><dd>{{ expense.reservation_carrier }}</dd></div>
+                <div><dt>Référence</dt><dd>{{ expense.reservation_reference }}</dd></div>
+                <div><dt>Prix du billet (séparé du per diem)</dt><dd>{{ expense.reservation_price|floatformat:0 }} FCFA</dd></div>
+                {% if expense.reservation_details %}<div><dt>Détails</dt><dd>{{ expense.reservation_details|linebreaksbr }}</dd></div>{% endif %}
+            </dl>
+        {% else %}
+            <p class="muted-copy">Aucune proposition de réservation n’a encore été enregistrée.</p>
+        {% endif %}
+        {% if expense.consultant_comment %}
+            <div class="comment-box"><strong>Message du consultant</strong><p>{{ expense.consultant_comment|linebreaksbr }}</p></div>
+        {% endif %}
+
+        {% if role == 'ticket_officer' or role == 'admin' %}
+            {% if expense.status == 'submitted' or expense.status == 'changes_requested' %}
+                <a class="button button-primary" href="{% url 'ticket_reservation' expense.pk %}">{% if expense.status == 'changes_requested' %}Modifier la proposition{% else %}Préparer une réservation{% endif %}</a>
+            {% elif expense.status == 'reservation_approved' %}
+                <form method="post" action="{% url 'confirm_ticket' expense.pk %}" class="inline-action">
+                    {% csrf_token %}
+                    <button class="button button-primary" type="submit">Confirmer le billet et notifier le consultant</button>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if role == 'consultant' or role == 'admin' %}
+            {% if expense.status == 'reservation_proposed' %}
+                <a class="button button-primary" href="{% url 'consultant_reservation_decision' expense.pk %}">Valider ou demander une correction</a>
+            {% elif expense.status == 'ticket_confirmed' %}
+                <p class="success-note">Billet confirmé le {{ expense.ticket_confirmed_at|date:"d/m/Y à H:i" }}. La confirmation est visible dans votre espace.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

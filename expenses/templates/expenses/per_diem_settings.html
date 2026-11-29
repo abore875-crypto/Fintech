@@ -1,0 +1,47 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Paramètres du per diem | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">CONFIGURATION</p>
+            <h1>Taux journaliers</h1>
+            <p>Modifiez les taux appliqués aux nouvelles missions. Les missions déjà enregistrées gardent leurs taux initiaux.</p>
+        </div>
+    </section>
+
+    <section class="form-card settings-card">
+        <div class="settings-current">
+            <p class="summary-label">TAUX PER DIEM ACTUEL</p>
+            {% if setting %}
+                <p class="summary-value">{{ setting.daily_rate|floatformat:0 }} <span>FCFA / jour</span></p>
+            {% else %}
+                <p class="summary-empty">Aucun taux défini</p>
+                <p class="summary-caption">Aucun montant n’est prérempli.</p>
+            {% endif %}
+            <p class="summary-label lodging-setting-label">HÉBERGEMENT ACTUEL</p>
+            <p class="summary-value">{{ setting.lodging_daily_rate|default:"25 000"|floatformat:0 }} <span>FCFA / jour</span></p>
+        </div>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.name == 'daily_rate' %}
+                        <small>Entrez le montant per diem décidé par votre entreprise. Aucun taux per diem n’est prérempli.</small>
+                    {% else %}
+                        <small>Valeur initiale : 25 000 FCFA/jour. Vous pouvez la modifier pour les nouvelles missions.</small>
+                    {% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-actions">
+                <a class="button button-secondary" href="{% url 'dashboard' %}">Annuler</a>
+                <button class="button button-primary" type="submit">Enregistrer le taux</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

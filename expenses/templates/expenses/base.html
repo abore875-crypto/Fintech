@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10263f">
+    <title>{% block title %}FINETECH{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'expenses/site.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        {% if user.is_authenticated and user.is_staff %}
+            <a class="brand" href="{% url 'dashboard' %}" aria-label="FINETECH, espace de gestion">
+                <span class="brand-mark">F</span>
+                <span>FINETECH <small>GESTION DES DÉPLACEMENTS</small></span>
+            </a>
+        {% else %}
+            <a class="brand" href="{% url 'home' %}" aria-label="FINETECH, accueil">
+                <span class="brand-mark">F</span>
+                <span>FINETECH <small>GESTION DES DÉPLACEMENTS</small></span>
+            </a>
+        {% endif %}
+        {% if user.is_authenticated and user.is_staff %}
+            <nav class="app-nav" aria-label="Navigation principale">
+                <a href="{% url 'dashboard' %}">Tableau de bord</a>
+                {% if role == 'admin' %}
+                    <a href="{% url 'travel_expense_list' %}">Toutes les missions</a>
+                    <a href="{% url 'per_diem_settings' %}">Paramètres</a>
+                    <a href="{% url 'staff_user_list' %}">Comptes</a>
+                {% elif role == 'consultant' %}
+                    <a href="{% url 'travel_expense_list' %}">Mes demandes</a>
+                    <a href="{% url 'travel_expense_create' %}">Nouvelle demande</a>
+                {% elif role == 'ticket_officer' %}
+                    <a href="{% url 'travel_expense_list' %}">Demandes de billet</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-logout" type="submit">Déconnexion</button>
+                </form>
+            </nav>
+        {% else %}
+            <a class="top-link" href="{% url 'home' %}">Retour à l’accueil</a>
+        {% endif %}
+    </header>
+
+    <main class="app-main">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <span>FINETECH</span>
+        <span>Gestion des frais de déplacement</span>
+    </footer>
+</body>
+</html>

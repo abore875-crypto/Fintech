@@ -1,0 +1,119 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10263f">
+    <title>FINETECH | Frais de déplacement</title>
+    <link rel="stylesheet" href="{% static 'expenses/site.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}" aria-label="FINETECH, accueil">
+            <span class="brand-mark">F</span>
+            <span>FINETECH <small>GESTION DES DÉPLACEMENTS</small></span>
+        </a>
+        {% if user.is_authenticated and user.is_staff %}
+            <a class="top-link" href="{{ dashboard_url }}">Mon espace <span aria-hidden="true">↗</span></a>
+        {% else %}
+            <a class="top-link" href="{{ login_url }}">Connexion <span aria-hidden="true">↗</span></a>
+        {% endif %}
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">FRAIS DE DÉPLACEMENT PROFESSIONNEL</p>
+                <h1>Les frais de mission,<br><span>calculés simplement.</span></h1>
+                <p class="intro">
+                    Enregistrez une mission, appliquez le taux per diem décidé par votre entreprise
+                    et obtenez un récapitulatif prêt à télécharger.
+                </p>
+                {% if user.is_authenticated and user.is_staff %}
+                    <a class="button button-light" href="{{ dashboard_url }}">Ouvrir mon espace <span aria-hidden="true">→</span></a>
+                {% else %}
+                    <a class="button button-light" href="{{ login_url }}">Se connecter <span aria-hidden="true">→</span></a>
+                {% endif %}
+                <p class="access-note">L’accès aux réglages et aux dossiers est réservé au personnel autorisé.</p>
+            </div>
+            <aside class="rate-panel">
+                <div class="rate-icon" aria-hidden="true">FCFA</div>
+                <p class="panel-label">TAUX PER DIEM ACTUEL</p>
+                {% if per_diem_setting %}
+                    <p class="rate-value">{{ per_diem_rate_display }} <span>FCFA / jour</span></p>
+                    <p class="status"><span class="status-dot"></span> Taux configuré par l’administrateur</p>
+                {% else %}
+                    <p class="rate-missing">À renseigner</p>
+                    <p class="status"><span class="status-dot status-dot-warn"></span> Aucun montant par défaut</p>
+                    <a class="panel-link" href="{{ settings_url }}">Configurer le taux <span aria-hidden="true">→</span></a>
+                {% endif %}
+                <div class="panel-divider"></div>
+                <p class="panel-label">HÉBERGEMENT</p>
+                <p class="lodging-value">{{ lodging_daily_rate_display }} <span>FCFA / jour</span></p>
+                <p class="panel-footnote">Taux appliqué à chaque jour; modifiable par l’administrateur.</p>
+            </aside>
+            <div class="hero-decoration" aria-hidden="true"></div>
+        </section>
+
+        <section class="workflow" aria-labelledby="workflow-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow eyebrow-dark">PREMIÈRE UTILISATION</p>
+                    <h2 id="workflow-title">Comment ça marche ?</h2>
+                </div>
+                <p class="section-intro">Tout se fait dans votre espace FINETECH. Suivez ces trois étapes.</p>
+            </div>
+            <div class="steps">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <h3>Définir le taux per diem</h3>
+                    <p>Dans <strong>FINETECH → Paramètres</strong>, saisissez le montant journalier décidé par votre entreprise. Aucun montant n’est prérempli.</p>
+                    {% if role == 'admin' %}
+                        <a href="{{ settings_url }}">Aller aux paramètres <span aria-hidden="true">→</span></a>
+                    {% elif role %}
+                        <span class="step-hint">Le taux est géré par l’administrateur.</span>
+                    {% else %}
+                        <a href="{{ login_url }}">Connexion administrateur <span aria-hidden="true">→</span></a>
+                    {% endif %}
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <h3>Enregistrer une mission</h3>
+                    <p>Dans <strong>Nouvelle demande</strong>, indiquez le projet, la mission, la destination et les dates. Votre compte consultant est associé automatiquement.</p>
+                    {% if can_create_expenses %}
+                        <a href="{{ expense_add_url }}">Créer des frais <span aria-hidden="true">→</span></a>
+                    {% elif user.is_authenticated %}
+                        <span class="step-hint">Connectez-vous avec un compte consultant pour créer une demande.</span>
+                    {% else %}
+                        <a href="{{ login_url }}">Connectez-vous pour créer une demande <span aria-hidden="true">→</span></a>
+                    {% endif %}
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <h3>Vérifier et télécharger</h3>
+                    <p>Les totaux sont calculés automatiquement. Ouvrez la liste des frais pour vérifier une mission et télécharger son récapitulatif PDF.</p>
+                    <a href="{{ expenses_url }}">Voir les frais enregistrés <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </section>
+
+        <section class="calculation" aria-labelledby="calculation-title">
+            <div>
+                <p class="eyebrow eyebrow-dark">CALCUL DES JOURS</p>
+                <h2 id="calculation-title">Les dates de début et de fin sont incluses.</h2>
+                <p>Par exemple, du 10/09 au 14/09, cela fait <strong>5 jours</strong>.</p>
+            </div>
+            <div class="formula-list">
+                <div><span>Per diem</span><strong>Nombre de jours × taux configuré</strong></div>
+                <div><span>Hébergement</span><strong>Nombre de jours × {{ lodging_daily_rate_display }} FCFA</strong></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>FINETECH</span>
+        <span>Gestion des frais de déplacement</span>
+    </footer>
+</body>
+</html>

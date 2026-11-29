@@ -1,0 +1,55 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Demandes de mission | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">{% if role == 'consultant' %}ESPACE CONSULTANT{% elif role == 'ticket_officer' %}ESPACE CHARGÉ DE BILLET{% else %}ESPACE ADMINISTRATEUR{% endif %}</p>
+            <h1>{% if role == 'consultant' %}Mes demandes{% elif role == 'ticket_officer' %}Demandes de billet{% else %}Toutes les missions{% endif %}</h1>
+            <p>{% if role == 'consultant' %}Suivez l’avancement de vos missions et téléchargez vos fiches per diem.{% elif role == 'ticket_officer' %}Consultez les demandes et traitez les réservations de billet.{% else %}Consultez le suivi de toutes les demandes de mission.{% endif %}</p>
+        </div>
+        {% if role == 'consultant' %}
+            <a class="button button-primary" href="{% url 'travel_expense_create' %}">+ Nouvelle demande</a>
+        {% endif %}
+    </section>
+
+    <section class="content-card">
+        {% if expenses %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fiche</th><th>Projet / mission</th><th>Consultant</th><th>Destination</th>
+                            <th>Période du projet</th><th>Jours</th><th>Per diem</th><th>État</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.per_diem_number }}</td>
+                                <td>{{ expense.project_title|default:expense.mission|default:expense.destination }}</td>
+                                <td>{{ expense.traveler }}</td>
+                                <td>{{ expense.destination }}</td>
+                                <td>{{ expense.start_date|date:"d/m/Y" }} – {{ expense.end_date|date:"d/m/Y" }}</td>
+                                <td>{{ expense.duration_days }}</td>
+                                <td>{{ expense.per_diem_total|floatformat:0 }} FCFA</td>
+                                <td><span class="status-badge status-{{ expense.status }}">{{ expense.get_status_display }}</span></td>
+                                <td><a class="table-link" href="{% url 'travel_expense_detail' expense.pk %}">Détails →</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">01</span>
+                <h2>Aucune demande pour le moment</h2>
+                <p>Les nouvelles demandes apparaîtront ici.</p>
+                {% if role == 'consultant' %}
+                    <a class="button button-primary" href="{% url 'travel_expense_create' %}">Créer une demande</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

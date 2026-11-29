@@ -1,0 +1,38 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Proposition de billet | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">CHARGÉ DE BILLET · {{ expense.per_diem_number }}</p>
+            <h1>Préparer la réservation</h1>
+            <p>{{ expense.project_title|default:expense.destination }} — {{ expense.traveler }} — projet du {{ expense.start_date|date:"d/m/Y" }} au {{ expense.end_date|date:"d/m/Y" }}.</p>
+        </div>
+    </section>
+
+    <section class="form-card expense-form-card">
+        <div class="form-note">
+            <span class="note-icon" aria-hidden="true">i</span>
+            <p>Enregistrez les détails du billet proposé. Le consultant pourra les consulter et valider ou demander une correction. Le prix du billet reste distinct du per diem.</p>
+        </div>
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-row">
+                <div class="field"><label for="{{ form.reservation_departure_date.id_for_label }}">Date de départ</label>{{ form.reservation_departure_date }}{{ form.reservation_departure_date.errors }}</div>
+                <div class="field"><label for="{{ form.reservation_return_date.id_for_label }}">Date de retour</label>{{ form.reservation_return_date }}{{ form.reservation_return_date.errors }}</div>
+            </div>
+            <div class="form-row">
+                <div class="field"><label for="{{ form.reservation_carrier.id_for_label }}">Compagnie / transporteur</label>{{ form.reservation_carrier }}{{ form.reservation_carrier.errors }}</div>
+                <div class="field"><label for="{{ form.reservation_reference.id_for_label }}">Référence de réservation</label>{{ form.reservation_reference }}{{ form.reservation_reference.errors }}</div>
+            </div>
+            <div class="field"><label for="{{ form.reservation_price.id_for_label }}">Prix du billet (FCFA)</label>{{ form.reservation_price }}{{ form.reservation_price.errors }}</div>
+            <div class="field"><label for="{{ form.reservation_details.id_for_label }}">Détails de la proposition</label>{{ form.reservation_details }}{{ form.reservation_details.errors }}</div>
+            <div class="form-actions">
+                <a class="button button-secondary" href="{% url 'travel_expense_detail' expense.pk %}">Annuler</a>
+                <button class="button button-primary" type="submit">Envoyer la proposition au consultant</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

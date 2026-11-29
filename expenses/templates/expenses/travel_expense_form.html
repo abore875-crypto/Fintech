@@ -1,0 +1,86 @@
+{% extends 'expenses/base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle mission | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">NOUVEAU DOSSIER</p>
+            <h1>Enregistrer une mission</h1>
+            <p>Indiquez le projet et sa période. Le consultant connecté sera associé à la demande.</p>
+        </div>
+    </section>
+
+    {% if not per_diem_setting %}
+        <section class="form-alert setup-alert" role="alert">
+            <strong>Le taux per diem n’est pas encore configuré.</strong>
+            <p>Définissez-le avant d’enregistrer une mission.</p>
+            <a class="button button-primary" href="{% url 'per_diem_settings' %}">Configurer le taux</a>
+        </section>
+    {% else %}
+        <section class="form-card expense-form-card">
+            <div class="form-note">
+                <span class="note-icon" aria-hidden="true">i</span>
+                <p><strong>Règle de calcul :</strong> les dates du projet sont comptées inclusivement. Le per diem est calculé avec le taux de {{ per_diem_rate_display }} FCFA/jour; l’hébergement est à {{ lodging_daily_rate_display }} FCFA/jour. Le prix du billet est géré séparément.</p>
+            </div>
+            <form method="post" class="stack-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="field">
+                    <label for="{{ form.project_title.id_for_label }}">Intitulé du projet</label>
+                    {{ form.project_title }}
+                    {{ form.project_title.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.mission.id_for_label }}">Mission</label>
+                    {{ form.mission }}
+                    {{ form.mission.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.destination.id_for_label }}">Destination</label>
+                    {{ form.destination }}
+                    {{ form.destination.errors }}
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="{{ form.start_date.id_for_label }}">Date de début</label>
+                        {{ form.start_date }}
+                        {{ form.start_date.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.end_date.id_for_label }}">Date de fin</label>
+                        {{ form.end_date }}
+                        {{ form.end_date.errors }}
+                    </div>
+                </div>
+                <section
+                    class="calculation-preview"
+                    id="expense-preview"
+                    data-expense-preview
+                    data-per-diem-rate="{{ per_diem_setting.daily_rate }}"
+                    data-lodging-rate="{{ lodging_daily_rate }}"
+                    aria-live="polite"
+                    hidden
+                >
+                    <p class="eyebrow eyebrow-dark">ESTIMATION AUTOMATIQUE</p>
+                    <p class="preview-message" data-preview-message hidden></p>
+                    <div class="preview-amounts" data-preview-amounts>
+                        <div><span>Durée inclusive</span><strong data-duration-days></strong></div>
+                        <div><span>Total per diem</span><strong data-per-diem-total></strong></div>
+                        <div><span>Hébergement ({{ lodging_daily_rate_display }} FCFA × jours)</span><strong data-lodging-total></strong></div>
+                        <div class="preview-grand-total"><span>Total estimé hors billet</span><strong data-expense-total></strong></div>
+                    </div>
+                    <small>Le prix du billet reste séparé. Le calcul final est enregistré avec la demande.</small>
+                </section>
+                <div class="form-actions">
+                    <a class="button button-secondary" href="{% url 'travel_expense_list' %}">Annuler</a>
+                    <button class="button button-primary" type="submit">Envoyer la demande</button>
+                </div>
+            </form>
+        </section>
+    {% endif %}
+    {% if per_diem_setting %}
+        <script src="{% static 'expenses/expense_form.js' %}" defer></script>
+    {% endif %}
+{% endblock %}

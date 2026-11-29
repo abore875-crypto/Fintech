@@ -1,0 +1,132 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Tableau de bord | FINETECH{% endblock %}
+
+{% block content %}
+    {% if role == 'admin' %}
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow eyebrow-dark">ESPACE ADMINISTRATEUR</p>
+                <h1>Administration FINETECH</h1>
+                <p>Gérez les utilisateurs, les rôles, le taux per diem et l’ensemble des demandes.</p>
+            </div>
+            <a class="button button-primary" href="{% url 'staff_user_create' %}">+ Créer un compte</a>
+        </section>
+        <section class="summary-grid" aria-label="Résumé administrateur">
+            <article class="summary-card">
+                <p class="summary-label">TAUX PER DIEM / JOUR</p>
+                {% if per_diem_setting %}
+                    <p class="summary-value">{{ per_diem_rate_display }} <span>FCFA</span></p>
+                    <a href="{% url 'per_diem_settings' %}">Modifier le taux →</a>
+                {% else %}
+                    <p class="summary-empty">Non configuré</p>
+                    <a href="{% url 'per_diem_settings' %}">Définir le taux →</a>
+                {% endif %}
+            </article>
+            <article class="summary-card">
+                <p class="summary-label">HÉBERGEMENT / JOUR</p>
+                <p class="summary-value">{{ lodging_daily_rate_display }} <span>FCFA</span></p>
+                <p class="summary-caption">Taux par jour configuré par l’administrateur</p>
+            </article>
+            <article class="summary-card">
+                <p class="summary-label">DEMANDES DE MISSION</p>
+                <p class="summary-value">{{ expense_count }}</p>
+                <a href="{% url 'travel_expense_list' %}">Consulter les demandes →</a>
+            </article>
+        </section>
+        <section class="quick-actions">
+            <a class="quick-action" href="{% url 'per_diem_settings' %}"><strong>Paramètres per diem</strong><span>Définir le taux appliqué aux nouvelles demandes →</span></a>
+            <a class="quick-action" href="{% url 'staff_user_list' %}"><strong>Comptes et rôles</strong><span>Créer et gérer les consultants et chargés de billet →</span></a>
+            <a class="quick-action" href="/admin/"><strong>Administration technique</strong><span>Accès Django de secours →</span></a>
+        </section>
+    {% elif role == 'consultant' %}
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow eyebrow-dark">ESPACE CONSULTANT</p>
+                <h1>Mes missions</h1>
+                <p>Soumettez une mission, puis suivez la proposition et la confirmation de votre billet.</p>
+            </div>
+            <a class="button button-primary" href="{% url 'travel_expense_create' %}">+ Nouvelle demande</a>
+        </section>
+        <section class="summary-grid" aria-label="Résumé consultant">
+            <article class="summary-card">
+                <p class="summary-label">MES DEMANDES</p>
+                <p class="summary-value">{{ expense_count }}</p>
+                <a href="{% url 'travel_expense_list' %}">Voir mes demandes →</a>
+            </article>
+            <article class="summary-card">
+                <p class="summary-label">TAUX PER DIEM / JOUR</p>
+                {% if per_diem_setting %}
+                    <p class="summary-value">{{ per_diem_rate_display }} <span>FCFA</span></p>
+                {% else %}
+                    <p class="summary-empty">En attente de configuration</p>
+                {% endif %}
+                <p class="summary-caption">Le taux per diem et l’hébergement sont enregistrés avec chaque demande.</p>
+            </article>
+            <article class="summary-card">
+                <p class="summary-label">ÉTAPES</p>
+                <p class="summary-value">1 → 2 → 3</p>
+                <p class="summary-caption">Demande → proposition → billet confirmé</p>
+            </article>
+        </section>
+    {% else %}
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow eyebrow-dark">ESPACE CHARGÉ DE BILLET</p>
+                <h1>Réservations à traiter</h1>
+                <p>Préparez la réservation, envoyez la proposition au consultant, puis confirmez après validation.</p>
+            </div>
+            <a class="button button-primary" href="{% url 'travel_expense_list' %}">Voir toutes les demandes</a>
+        </section>
+        <section class="workflow-banner">
+            <strong>Votre circuit de traitement</strong>
+            <span>Proposer le billet</span><b>→</b><span>Attendre la validation du consultant</span><b>→</b><span>Confirmer le billet</span>
+        </section>
+    {% endif %}
+
+    <section class="content-card">
+        <div class="content-heading">
+            <div>
+                <p class="eyebrow eyebrow-dark">{% if role == 'ticket_officer' %}À TRAITER{% else %}SUIVI{% endif %}</p>
+                <h2>{% if role == 'consultant' %}Mes demandes récentes{% elif role == 'ticket_officer' %}Demandes de réservation{% else %}Demandes récentes{% endif %}</h2>
+            </div>
+            <a class="text-link" href="{% url 'travel_expense_list' %}">Voir tout →</a>
+        </div>
+        {% if recent_expenses %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Projet</th><th>Consultant</th><th>Destination</th><th>Période du projet</th><th>État</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                            <tr>
+                                <td>{{ expense.project_title|default:expense.destination }}</td>
+                                <td>{{ expense.traveler }}</td>
+                                <td>{{ expense.destination }}</td>
+                                <td>{{ expense.start_date|date:"d/m/Y" }} – {{ expense.end_date|date:"d/m/Y" }}</td>
+                                <td><span class="status-badge status-{{ expense.status }}">{{ expense.get_status_display }}</span></td>
+                                <td><a class="table-link" href="{% url 'travel_expense_detail' expense.pk %}">Ouvrir →</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">01</span>
+                {% if role == 'ticket_officer' %}
+                    <h3>Aucune réservation à traiter</h3>
+                    <p>Les nouvelles demandes de mission apparaîtront ici.</p>
+                {% elif role == 'consultant' %}
+                    <h3>Aucune demande pour le moment</h3>
+                    <p>Créez une demande pour lancer le circuit de réservation.</p>
+                    <a class="button button-primary" href="{% url 'travel_expense_create' %}">Créer une demande</a>
+                {% else %}
+                    <h3>Aucune mission pour le moment</h3>
+                    <p>Les demandes envoyées apparaîtront ici.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Comptes et rôles | FINETECH{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">ESPACE ADMINISTRATEUR</p>
+            <h1>Comptes et rôles</h1>
+            <p>Créez un accès consultant ou chargé de billet, ou modifiez le rôle d’un compte.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'staff_user_create' %}">+ Créer un compte</a>
+    </section>
+
+    <section class="content-card">
+        {% if accounts %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Utilisateur</th><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th></th></tr></thead>
+                    <tbody>
+                        {% for row in accounts %}
+                            <tr>
+                                <td>{{ row.account.username }}</td>
+                                <td>{{ row.account.get_full_name|default:"—" }}</td>
+                                <td>{{ row.account.email|default:"—" }}</td>
+                                <td>
+                                    {% if row.role == 'admin' %}Administrateur
+                                    {% elif row.role == 'consultant' %}Consultant / agent
+                                    {% elif row.role == 'ticket_officer' %}Chargé de billet
+                                    {% else %}Rôle à attribuer{% endif %}
+                                </td>
+                                <td>{% if row.account.is_active %}Actif{% else %}Désactivé{% endif %}</td>
+                                <td>
+                                    {% if row.can_edit %}
+                                        <a class="table-link" href="{% url 'staff_user_edit' row.account.pk %}">Modifier →</a>
+                                    {% else %}
+                                        <span class="muted-copy">Compte actuel</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state"><h2>Aucun compte</h2><p>Ajoutez les consultants et chargés de billet de votre entreprise.</p></div>
+        {% endif %}
+    </section>
+{% endblock %}

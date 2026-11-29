@@ -43,3 +43,21 @@ Depuis la demande, utilisez **Télécharger la fiche per diem PDF**.
 
 L’interface d’administration Django reste disponible à `http://127.0.0.1:8000/admin/`
 comme outil technique de secours. L’application s’utilise normalement depuis l’accueil FINETECH.
+# Fintech
+
+Application Django de gestion des frais de déplacement.
+
+## Installation
+
+```bash
+python -m venv env
+env\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+## Configuration
+
+Définir la variable d'environnement `DJANGO_SECRET_KEY` avant tout déploiement.
